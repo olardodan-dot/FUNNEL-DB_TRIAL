@@ -108,13 +108,16 @@ td.good{background:#dff1dc;color:#1d6b2a!important}td.bad{background:#f9dede;col
 .det-bar input{border-radius:2px;border:1px solid #8a8886;background:#fff}
 footer{padding:14px 32px 28px;border-top:1px solid var(--line);margin-top:8px}
 @media (max-width:1100px){.body{grid-template-columns:1fr}.slicers{position:static;border-right:0;padding-right:0}main{padding-left:0}}
+/* As-of date shown under the sidebar brand so it is always visible (sidebar is sticky) */
+.asof-side{display:inline-block;margin-top:12px;background:#e8f0fa;color:var(--navy);border-left:3px solid var(--blue);padding:7px 12px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+.asof-side b{font-weight:800}
 </style></head><body>
 <div class="page">
 <header class="hdr"><div><div class="eyebrow">Instruments Funnel</div><h1 id="title"></h1><div class="sub" id="subtitle"></div></div>
- <div class="hdr-r"><span class="tag" id="tag"></span><span class="asof">As of <b id="asof"></b></span></div></header>
+ <div class="hdr-r"><span class="tag" id="tag"></span></div></header>
 <div class="cursel"><span class="lbl">Current selections</span><span id="cursel"></span><a id="clear">Clear selections &times;</a></div>
 <div class="body">
-<aside class="slicers" id="slicers"><div class="bname">Instruments</div><div class="bsub">Funnel Dashboard</div><h4>Filter opportunities</h4></aside>
+<aside class="slicers" id="slicers"><div class="bname">Instruments</div><div class="bsub">Funnel Dashboard<div class="asof-side">As of <b id="asof"></b></div></div><h4>Filter opportunities</h4></aside>
 <main>
 <div class="tabs"><div class="tab active" data-t="opps">Opportunities</div><div class="tab" data-t="fill">Funnel Fill</div></div>
 <!-- ================= TAB 1 ================= -->
