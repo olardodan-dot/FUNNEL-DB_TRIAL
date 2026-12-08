@@ -218,11 +218,13 @@ document.getElementById('clear').onclick=()=>{SL.forEach(([k])=>{state[k]='';con
 function updateSel(){const on=SL.filter(([k])=>state[k]!==''&&!(tab==='fill'&&k==='fy')).map(([k,l])=>`${l}: ${k==='closed'?(state[k]==='1'?'True':'False'):state[k]}`);
   setT('cursel',on.length?on.join(' \u00b7 '):'All opportunities \u00b7 No filters applied');}
 const exJunk=()=>document.getElementById('junk').checked;
-// Instrument Type list follows the Budget Line selection ('All' = every line except off-by-default ones like QIAstat)
-function refreshIt(){const el=document.getElementById('s-itype'); if(!el) return;
-  const vals=[...new Set(R.filter(r=>state.bl===''?!OFF.has(r.bl):r.bl===state.bl).map(r=>r.itype))].filter(v=>v).sort((a,b)=>String(a).localeCompare(String(b)));
-  if(state.itype&&!vals.includes(state.itype)){state.itype='';el.classList.remove('on');}
-  el.innerHTML='<option value="">All</option>'+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join(''); el.value=state.itype;}
+// Instrument Type + territory lists follow the Budget Line selection ('All' = every line except off-by-default ones like QIAstat)
+const CASCADE=['itype','ism','main','rep'];
+function refreshIt(){const B=R.filter(r=>state.bl===''?!OFF.has(r.bl):r.bl===state.bl);
+  CASCADE.forEach(k=>{const el=document.getElementById('s-'+k); if(!el) return;
+    const vals=[...new Set(B.map(r=>r[k]))].filter(v=>v!==''&&v!==null).sort((a,b)=>String(a).localeCompare(String(b)));
+    if(state[k]&&!vals.includes(state[k])){state[k]='';el.classList.remove('on');}
+    el.innerHTML='<option value="">All</option>'+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join(''); el.value=state[k];});}
 const offOn=()=>state.bl===''&&state.itype==='';   // 'All budget lines' with no instrument picked -> hide off-by-default lines (QIAstat)
 function filtered(ignore=[]){return R.filter(r=>!(offOn()&&OFF.has(r.bl))&&SL.every(([k])=>ignore.includes(k)||state[k]===''||String(r[k])===String(state[k])));}
 
