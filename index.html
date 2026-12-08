@@ -205,7 +205,7 @@ SL.forEach(([k,lab])=>{
     const BO=Object.keys(BS); vals.sort((a,b)=>(BO.indexOf(a)+99*(BO.indexOf(a)<0))-(BO.indexOf(b)+99*(BO.indexOf(b)<0)));
     sl.insertAdjacentHTML('beforeend',`<div id="w-${k}"><label class="grp">${lab}</label><div class="btng"><button class="bb all on" data-v="">All budget lines${OFF.size?' (excl. QIAstat)':''}</button>${vals.map(v=>`<button class="bb" data-v="${v}">${BS[v]||v}</button>`).join('')}</div>${OFF.size?'<div class="muted" style="margin-top:6px;line-height:1.35">QIAstat is shown only when selected. Its amounts often include reagents (reagent rental / commitment deals), so $ are not comparable with other lines.</div>':''}<select id="s-${k}" class="hide"><option value="">All</option>${opts}</select></div>`);
     document.querySelectorAll('#w-bl .bb').forEach(b=>b.onclick=()=>{state.bl=b.dataset.v;document.getElementById('s-bl').value=b.dataset.v;
-      document.querySelectorAll('#w-bl .bb').forEach(x=>x.classList.toggle('on',x===b));render();});
+      document.querySelectorAll('#w-bl .bb').forEach(x=>x.classList.toggle('on',x===b));refreshIt();render();});
   } else {
     sl.insertAdjacentHTML('beforeend',`<div id="w-${k}"><label>${lab}</label><select id="s-${k}"><option value="">All</option>${opts}</select></div>`);
     const el=document.getElementById('s-'+k); el.addEventListener('change',e=>{state[k]=e.target.value; el.classList.toggle('on',!!e.target.value); render();});
@@ -214,10 +214,15 @@ SL.forEach(([k,lab])=>{
 sl.insertAdjacentHTML('beforeend','<label class="chk"><input type="checkbox" id="junk" checked> Exclude junk losses (Created in Error, Test, Duplicate) from loss analytics</label>');
 document.getElementById('junk').onchange=render;
 document.getElementById('clear').onclick=()=>{SL.forEach(([k])=>{state[k]='';const e=document.getElementById('s-'+k);e.value='';e.classList.remove('on');});
-  document.querySelectorAll('#w-bl .bb').forEach(x=>x.classList.toggle('on',x.dataset.v===''));render();};
+  document.querySelectorAll('#w-bl .bb').forEach(x=>x.classList.toggle('on',x.dataset.v===''));refreshIt();render();};
 function updateSel(){const on=SL.filter(([k])=>state[k]!==''&&!(tab==='fill'&&k==='fy')).map(([k,l])=>`${l}: ${k==='closed'?(state[k]==='1'?'True':'False'):state[k]}`);
   setT('cursel',on.length?on.join(' \u00b7 '):'All opportunities \u00b7 No filters applied');}
 const exJunk=()=>document.getElementById('junk').checked;
+// Instrument Type list follows the Budget Line selection ('All' = every line except off-by-default ones like QIAstat)
+function refreshIt(){const el=document.getElementById('s-itype'); if(!el) return;
+  const vals=[...new Set(R.filter(r=>state.bl===''?!OFF.has(r.bl):r.bl===state.bl).map(r=>r.itype))].filter(v=>v).sort((a,b)=>String(a).localeCompare(String(b)));
+  if(state.itype&&!vals.includes(state.itype)){state.itype='';el.classList.remove('on');}
+  el.innerHTML='<option value="">All</option>'+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join(''); el.value=state.itype;}
 const offOn=()=>state.bl===''&&state.itype==='';   // 'All budget lines' with no instrument picked -> hide off-by-default lines (QIAstat)
 function filtered(ignore=[]){return R.filter(r=>!(offOn()&&OFF.has(r.bl))&&SL.every(([k])=>ignore.includes(k)||state[k]===''||String(r[k])===String(state[k])));}
 
@@ -228,6 +233,7 @@ const fmtK=v=>'$'+Math.round(v/1e3).toLocaleString('en-US');
 const n0=v=>Math.round(v).toLocaleString('en-US');
 const pct=(a,b)=>b?Math.round(100*a/b)+'%':'0%';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+refreshIt();
 const charts={}; function draw(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),cfg);}
 const dt=s=>s?new Date(s+'T00:00:00'):null;
 const qOf=s=>s.slice(0,4)+' Q'+(Math.floor((+s.slice(5,7)-1)/3)+1);
